@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>App Serba Guna — Mini</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#6ee7b7;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --glass-border: rgba(255,255,255,0.05);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:radial-gradient(1200px 600px at 10% 10%, rgba(110,231,183,0.06), transparent 10%), linear-gradient(180deg,#071029 0%, var(--bg) 100%); color:#e6eef6;}
+    .app{
+      display:grid;
+      grid-template-columns:260px 1fr;
+      gap:20px;
+      height:100vh;
+      padding:28px;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid var(--glass-border);
+      border-radius:16px;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo{
+      display:flex;align-items:center;gap:10px;
+    }
+    .logo .dot{
+      width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:#032;box-shadow:0 6px 20px rgba(99,102,241,0.12);
+    }
+    h1{font-size:18px;margin:0}
+    p.small{margin:0;color:var(--muted);font-size:13px}
+
+    nav{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+    .nav-btn{
+      display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;cursor:pointer;color:var(--muted);
+      transition:all .18s; border:1px solid transparent;
+    }
+    .nav-btn:hover{transform:translateY(-3px); color:var(--accent); border-color:rgba(110,231,183,0.08)}
+    .nav-btn.active{background:linear-gradient(90deg, rgba(110,231,183,0.06), rgba(96,165,250,0.02)); color:var(--accent); border-color: rgba(110,231,183,0.08)}
+
+    /* Main */
+    .main{
+      padding:20px;
+      border-radius:16px;
+      backdrop-filter: blur(6px);
+      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+      border:1px solid var(--glass-border);
+      overflow:auto;
+    }
+    .header-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .search{
+      flex:1; max-width:380px; display:flex; gap:8px;
+    }
+    .search input{
+      width:100%; padding:10px 12px;border-radius:10px;border:1px solid var(--glass-border); background:var(--glass); color:inherit;
+    }
+
+    .card{
+      background:linear-gradient(180deg,var(--card), rgba(255,255,255,0.01));
+      border-radius:12px;padding:16px;border:1px solid var(--glass-border);
+      box-shadow: 0 8px 20px rgba(2,6,23,0.5);
+    }
+
+    /* Calculator */
+    .calc-screen{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:10px;padding:12px;text-align:right;font-size:20px;color:var(--muted);min-height:52px;display:flex;flex-direction:column;justify-content:center;
+    }
+    .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .key{padding:12px;border-radius:10px;text-align:center;cursor:pointer;border:1px solid var(--glass-border); background:var(--glass-2);}
+
+    /* Todo */
+    .todo-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .todo-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+    .todo-item.done{text-decoration:line-through;opacity:0.6}
+
+    /* Tic-Tac-Toe */
+    .board{display:grid;grid-template-columns:repeat(3,120px);gap:10px;justify-content:center}
+    .cell{width:120px;height:120px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));cursor:pointer;border:1px solid rgba(255,255,255,0.03)}
+    .small-muted{color:var(--muted);font-size:13px}
+
+    /* footer */
+    .footer{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+    .glow{
+      position:absolute; right:-60px; top:-60px; width:220px; height:220px; filter:blur(40px); opacity:0.14;
+      background:linear-gradient(90deg, rgba(99,102,241,0.7), rgba(110,231,183,0.6)); transform:rotate(25deg); border-radius:24px;
+    }
+
+    /* responsivity */
+    @media (max-width:900px){
+      .app{grid-template-columns:1fr; padding:12px;}
+      .sidebar{order:2;display:flex;flex-direction:row;overflow:auto;padding:10px;border-radius:12px}
+      .logo h1{display:none}
+      .main{order:1}
+      .board{grid-template-columns:repeat(3,80px)}
+      .cell{width:80px;height:80px;font-size:34px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="glow"></div>
+      <div class="logo">
+        <div class="dot">AS</div>
+        <div>
+          <h1>App Serba Guna</h1>
+          <p class="small">Mini toolbox — kalkulator, todo & game</p>
+        </div>
+      </div>
+
+      <nav>
+        <div class="nav-btn active" data-view="home">🏠 Laman Utama</div>
+        <div class="nav-btn" data-view="calc">🧮 Kalkulator</div>
+        <div class="nav-btn" data-view="todo">📝 To‑Do</div>
+        <div class="nav-btn" data-view="ttt">🎮 Tic‑Tac‑Toe</div>
+      </nav>
+
+      <div class="footer">
+        <div class="small-muted">Tema automatik & efek latar</div>
+        <div style="display:flex;gap:8px;">
+          <button id="bgToggle" class="nav-btn" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);">✨ Tukar Efek</button>
+          <button id="clearAll" class="nav-btn" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);">🧹 Kosongkan Todo</button>
+        </div>
+        <div class="small-muted">Dibuat dengan ❤️ — buka devtools untuk tweak</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="header-top">
+        <div>
+          <h2 id="view-title">Laman Utama</h2>
+          <div class="small-muted" id="view-desc">Pilih dari menu kiri untuk mula.</div>
+        </div>
+        <div class="search">
+          <input id="searchBox" placeholder="Cari fungsi... (taip: calc, todo, game)" />
+        </div>
+      </div>
+
+      <section id="content">
+        <!-- Home -->
+        <div id="home" class="view">
+          <div class="card">
+            <h3>Selamat datang!</h3>
+            <p class="small-muted">Ini aplikasi mini berasaskan HTML/CSS/JS. Cuba menu kiri atau taip "calc", "todo" atau "game" di kotak carian.</p>
+            <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:12px 0">
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <div class="card" style="width:220px">
+                <h4>🧮 Kalkulator</h4>
+                <p class="small-muted">Operasi asas + - × ÷</p>
+              </div>
+              <div class="card" style="width:220px">
+                <h4>📝 To‑Do</h4>
+                <p class="small-muted">Tambah tugas, tandakan selesai</p>
+              </div>
+              <div class="card" style="width:220px">
+                <h4>🎮 Tic‑Tac‑Toe</h4>
+                <p class="small-muted">Main melawan rakan — giliran X bermula</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculator -->
+        <div id="calc" class="view" style="display:none">
+          <div class="card" style="max-width:520px">
+            <h3>Kalkulator</h3>
+            <div class="calc-screen" id="calcScreen">0</div>
+            <div class="keys" id="calcKeys">
+              <!-- row -->
+              <div class="key" data-key="7">7</div>
+              <div class="key" data-key="8">8</div>
+              <div class="key" data-key="9">9</div>
+              <div class="key" data-op="/">÷</div>
+
+              <div class="key" data-key="4">4</div>
+              <div class="key" data-key="5">5</div>
+              <div class="key" data-key="6">6</div>
+              <div class="key" data-op="*">×</div>
+
+              <div class="key" data-key="1">1</div>
+              <div class="key" data-key="2">2</div>
+              <div class="key" data-key="3">3</div>
+              <div class="key" data-op="-">−</div>
+
+              <div class="key" data-key="0">0</div>
+              <div class="key" data-key=".">.</div>
+              <div class="key" id="calcClear">C</div>
+              <div class="key" data-op="+">+</div>
+
+              <div class="key" style="grid-column:span 2" id="calcBack">←</div>
+              <div class="key" style="grid-column:span 2" id="calcEqual">=</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Todo -->
+        <div id="todo" class="view" style="display:none">
+          <div class="card" style="max-width:720px">
+            <h3>To‑Do List</h3>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input id="todoInput" placeholder="Tambah tugas baru..." style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--glass-border);background:var(--glass)" />
+              <button id="addTodo" class="nav-btn" style="padding:10px;border-radius:8px;">➕ Tambah</button>
+            </div>
+
+            <div class="todo-list" id="todoList"></div>
+          </div>
+        </div>
+
+        <!-- Tic-Tac-Toe -->
+        <div id="ttt" class="view" style="display:none">
+          <div class="card" style="max-width:520px;text-align:center">
+            <h3>Tic‑Tac‑Toe</h3>
+            <div id="tttStatus" class="small-muted">Giliran: X</div>
+            <div style="margin-top:12px" id="boardWrap">
+              <div class="board card" id="board" style="padding:14px"></div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:center;gap:8px">
+              <button id="resetT" class="nav-btn" style="padding:8px;border-radius:8px;">♻️ Mula Semula</button>
+              <button id="aiT" class="nav-btn" style="padding:8px;border-radius:8px;">🤖 Main vs CPU (mudah)</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ---------- View / Navigation ----------
+    const navBtns = document.querySelectorAll('.nav-btn[data-view]');
+    const views = document.querySelectorAll('.view');
+    const viewTitle = document.getElementById('view-title');
+    const viewDesc = document.getElementById('view-desc');
+    const searchBox = document.getElementById('searchBox');
+
+    function showView(name){
+      views.forEach(v => v.style.display = (v.id === name ? '' : 'none'));
+      navBtns.forEach(b => b.classList.toggle('active', b.dataset.view === name));
+      viewTitle.textContent = name === 'home' ? 'Laman Utama' : (name === 'calc' ? 'Kalkulator' : (name === 'todo' ? 'To‑Do' : 'Tic‑Tac‑Toe'));
+      viewDesc.textContent = name === 'home' ? 'Pilih dari menu kiri untuk mula.' : '';
+    }
+    navBtns.forEach(b => b.addEventListener('click', ()=> showView(b.dataset.view)));
+    showView('home');
+
+    searchBox.addEventListener('input', e=>{
+      const v = e.target.value.toLowerCase();
+      if(v.includes('calc') || v.includes('kalk')) showView('calc');
+      else if(v.includes('todo') || v.includes('tug')) showView('todo');
+      else if(v.includes('game') || v.includes('ttt') || v.includes('tic')) showView('ttt');
+    });
+
+    // ---------- Background toggle ----------
+    const bgToggle = document.getElementById('bgToggle');
+    let bgState = 0;
+    bgToggle.addEventListener('click', ()=>{
+      bgState = (bgState+1) % 3;
+      if(bgState === 0){
+        document.body.style.background = 'radial-gradient(1200px 600px at 10% 10%, rgba(110,231,183,0.06), transparent 10%), linear-gradient(180deg,#071029 0%, var(--bg) 100%)';
+      } else if(bgState === 1){
+        document.body.style.background = 'radial-gradient(900px 400px at 90% 20%, rgba(96,165,250,0.06), transparent 10%), linear-gradient(180deg,#081027, #061225)';
+      } else {
+        document.body.style.background = 'linear-gradient(135deg,#0b1020 0%, #0b1b2b 100%)';
+      }
+    });
+
+    // ---------- Calculator ----------
+    const calcScreen = document.getElementById('calcScreen');
+    const calcKeys = document.getElementById('calcKeys');
+    let calcExp = '';
+
+    function updateCalc(){
+      calcScreen.textContent = calcExp || '0';
+    }
+    calcKeys.addEventListener('click', (e)=>{
+      const k = e.target;
+      if(!k.classList.contains('key')) return;
+      if(k.dataset.key){
+        calcExp += k.dataset.key;
+        updateCalc();
+      } else if(k.dataset.op){
+        calcExp += k.dataset.op;
+        updateCalc();
+      } else if(k.id === 'calcClear'){
+        calcExp = '';
+        updateCalc();
+      } else if(k.id === 'calcBack'){
+        calcExp = calcExp.slice(0,-1);
+        updateCalc();
+      } else if(k.id === 'calcEqual'){
+        try{
+          // sanitize: allow only digits, operators and dot
+          if(/^[0-9+\-*/().\s]+$/.test(calcExp)){
+            const res = Function('"use strict";return ('+calcExp+')')();
+            calcExp = String(res);
+          } else {
+            calcExp = 'Err';
+          }
+        }catch(e){
+          calcExp = 'Err';
+        }
+        updateCalc();
+      }
+    });
+
+    // keyboard support
+    window.addEventListener('keydown', (e)=>{
+      if(document.activeElement === searchBox || document.activeElement === document.getElementById('todoInput')) return;
+      if(/[0-9+\-*/().]/.test(e.key)) { calcExp += e.key; updateCalc(); }
+      if(e.key === 'Enter'){ document.getElementById('calcEqual').click(); }
+      if(e.key === 'Backspace'){ calcExp = calcExp.slice(0,-1); updateCalc(); }
+      if(e.key === 'c'){ calcExp = ''; updateCalc(); }
+    });
+
+    // ---------- To-Do ----------
+    const todoInput = document.getElementById('todoInput');
+    const addTodoBtn = document.getElementById('addTodo');
+    const todoListEl = document.getElementById('todoList');
+    const clearAll = document.getElementById('clearAll');
+
+    let todos = JSON.parse(localStorage.getItem('mini_todos') || '[]');
+    function renderTodos(){
+      todoListEl.innerHTML = '';
+      todos.forEach((t, idx) => {
+        const div = document.createElement('div');
+        div.className = 'todo-item' + (t.done ? ' done' : '');
+        div.innerHTML = `<div style="display:flex;gap:8px;align-items:center">
+                          <input type="checkbox" ${t.done ? 'checked' : ''} data-idx="${idx}" />
+                          <div>${escapeHtml(t.text)}</div>
+                        </div>
+                        <div style="display:flex;gap:8px">
+                          <button data-del="${idx}" style="border:none;background:transparent;cursor:pointer;color:var(--muted)">🗑️</button>
+                        </div>`;
+        todoListEl.appendChild(div);
+      });
+      localStorage.setItem('mini_todos', JSON.stringify(todos));
+    }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m])); }
+
+    addTodoBtn.addEventListener('click', ()=>{
+      const v = todoInput.value.trim();
+      if(!v) return;
+      todos.unshift({text:v, done:false});
+      todoInput.value = '';
+      renderTodos();
+    });
+    todoListEl.addEventListener('click', (e)=>{
+      const cb = e.target.closest('input[type="checkbox"]');
+      if(cb){
+        const i = +cb.dataset.idx;
+        todos[i].done = cb.checked;
+        renderTodos();
+        return;
+      }
+      const del = e.target.closest('button[data-del]');
+      if(del){
+        const i = +del.dataset.del;
+        todos.splice(i,1);
+        renderTodos();
+      }
+    });
+    clearAll.addEventListener('click', ()=>{
+      todos = [];
+      renderTodos();
+    });
+    // enter to add
+    todoInput.addEventListener('keydown', e=>{ if(e.key==='Enter') addTodoBtn.click(); });
+    renderTodos();
+
+    // ---------- Tic-Tac-Toe ----------
+    const boardEl = document.getElementById('board');
+    const tttStatus = document.getElementById('tttStatus');
+    const resetT = document.getElementById('resetT');
+    const aiT = document.getElementById('aiT');
+
+    let board = Array(9).fill(null);
+    let turn = 'X';
+    let vsAI = false;
+    function renderBoard(){
+      boardEl.innerHTML = '';
+      board.forEach((v, i)=>{
+        const c = document.createElement('div');
+        c.className = 'cell';
+        c.dataset.i = i;
+        c.textContent = v || '';
+        c.addEventListener('click', ()=> handleMove(i));
+        boardEl.appendChild(c);
+      });
+      const winner = checkWinner();
+      if(winner){
+        tttStatus.textContent = winner === 'draw' ? 'Seri!' : `Pemenang: ${winner}`;
+      } else tttStatus.textContent = `Giliran: ${turn}`;
+    }
+    function handleMove(i){
+      if(board[i] || checkWinner()) return;
+      board[i] = turn;
+      if(!checkWinner()){
+        turn = (turn === 'X')? 'O' : 'X';
+        if(vsAI && turn==='O'){ setTimeout(aiMove, 320); }
+      }
+      renderBoard();
+    }
+    function checkWinner(){
+      const lines = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      for(const [a,b,c] of lines){
+        if(board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+      }
+      if(board.every(x=>x)) return 'draw';
+      return null;
+    }
+    function aiMove(){
+      // very simple AI: win if possible, block if needed, else random
+      const empty = board.map((v,i)=> v? null:i).filter(x=>x!==null);
+      // win
+      for(const i of empty){
+        const copy = board.slice(); copy[i]='O';
+        if(isWinner(copy,'O')){ board[i]='O'; turn='X'; renderBoard(); return; }
+      }
+      // block
+      for(const i of empty){
+        const copy = board.slice(); copy[i]='X';
+        if(isWinner(copy,'X')){ board[i]='O'; turn='X'; renderBoard(); return; }
+      }
+      // else center, corners, edges
+      if(empty.includes(4)){ board[4]='O'; turn='X'; renderBoard(); return; }
+      const corners = empty.filter(i=>[0,2,6,8].includes(i));
+      if(corners.length){ board[corners[Math.floor(Math.random()*corners.length)]]='O'; turn='X'; renderBoard(); return; }
+      const pick = empty[Math.floor(Math.random()*empty.length)];
+      if(pick !== undefined){ board[pick]='O'; turn='X'; renderBoard(); }
+    }
+    function isWinner(b, p){
+      const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      return lines.some(([a,b1,c]) => b[a]===p && b[b1]===p && b[c]===p);
+    }
+    resetT.addEventListener('click', ()=>{ board = Array(9).fill(null); turn='X'; renderBoard();});
+    aiT.addEventListener('click', ()=>{ vsAI = !vsAI; aiT.textContent = vsAI ? '🤖 vs CPU (ON)' : '🤖 Main vs CPU (mudah)'; if(vsAI && turn==='O') setTimeout(aiMove,200); });
+
+    renderBoard();
+
+    // small UX nicety: persist calc and bg
+    window.addEventListener('beforeunload', ()=> {
+      localStorage.setItem('mini_calc', calcExp);
+    });
+    // load calc
+    const savedCalc = localStorage.getItem('mini_calc');
+    if(savedCalc) { calcExp = savedCalc; updateCalc(); }
+  </script>
+</body>
+</html>
